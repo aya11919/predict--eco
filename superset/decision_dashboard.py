@@ -93,7 +93,7 @@ def main():
         position["GRID_ID"]["children"].append(row_id)
         children = []
         position[row_id] = {"type": "ROW", "id": row_id, "children": children,
-                            "parents": ["ROOT_ID", "GRID_ID"]}
+                            "parents": ["ROOT_ID", "GRID_ID"], "meta": {}}
         for chart, name, _ in charts[offset:offset+3]:
             cid = f"CHART-{chart}"
             children.append(cid)
@@ -102,7 +102,7 @@ def main():
                              "meta": {"chartId": chart, "sliceName": name, "width": 4, "height": 40}}
 
     filters = [{"id": "NATIVE_FILTER-date", "name": "Date", "filterType": "filter_time",
-                "type": "NATIVE_FILTER", "targets": [], "cascadeParentIds": [],
+                "type": "NATIVE_FILTER", "targets": [{"datasetId": datasets["global"], "column": {"name": "period_date"}}], "cascadeParentIds": [],
                 "scope": {"rootPath": ["ROOT_ID"], "excluded": []},
                 "chartsInScope": [c[0] for c in charts]}]
     all_ids = [c[0] for c in charts]
