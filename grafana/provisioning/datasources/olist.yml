@@ -1,0 +1,16 @@
+apiVersion: 1
+datasources:
+  - name: Olist PostgreSQL
+    uid: olist-postgres
+    type: postgres
+    access: proxy
+    url: olist-postgres:5432
+    database: olist_analytics
+    user: olist
+    secureJsonData:
+      password: $OLIST_DB_PASSWORD
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1600
+      timeInterval: 1m
+    isDefault: true

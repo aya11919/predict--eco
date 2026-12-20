@@ -1,0 +1,63 @@
+services:
+  mlflow:
+    image: predict-eco-platform:2.10.5
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.platform
+    entrypoint: ["mlflow"]
+    command:
+      - server
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+      - --backend-store-uri
+      - sqlite:////opt/olist-mlflow/tracking.db
+      - --serve-artifacts
+      - --artifacts-destination
+      - /opt/olist-mlflow/artifacts
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - mlflow_data:/opt/olist-mlflow
+  airflow:
+    user: "185:0"
+    image: predict-eco-platform:2.10.5
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.platform
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/project/airflow/dags
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/db/airflow.db
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      OLIST_DATA_DIR: /opt/olist-raw
+      OLIST_DB_PASSWORD: ${OLIST_DB_PASSWORD:?Définir OLIST_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./:/opt/project
+      - type: bind
+        source: ${OLIST_RAW_DIR:-./data/raw}
+        target: /opt/olist-raw
+        read_only: true
+      - airflow_data:/opt/airflow/db
+    depends_on:
+      - mlflow
+    mem_limit: 3g
+  flux-monitor:
+    image: predict-eco-flux-monitor:1
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.monitor
+    environment:
+      OLIST_DB_PASSWORD: ${OLIST_DB_PASSWORD:?Définir OLIST_DB_PASSWORD}
+    volumes:
+      - ./grafana:/opt/project/grafana:ro
+      - ./data/checkpoints:/checkpoints:ro
+      - ./data/stream_telemetry:/telemetry:ro
+    mem_limit: 256m
+volumes:
+  mlflow_data:
+  airflow_data:

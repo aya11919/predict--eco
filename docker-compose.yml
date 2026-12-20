@@ -1,0 +1,11 @@
+services:
+  spark:
+    image: apache/spark:3.5.3
+    container_name: ecommerce-spark
+    working_dir: /opt/project
+    volumes:
+      - ./:/opt/project
+    environment:
+      SPARK_LOCAL_IP: 127.0.0.1
+    command: ["sleep", "infinity"]
+    mem_limit: 4g

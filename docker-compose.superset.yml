@@ -1,0 +1,36 @@
+services:
+  olist-postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: olist_analytics
+      POSTGRES_USER: olist
+      POSTGRES_PASSWORD: ${OLIST_DB_PASSWORD:?Définir OLIST_DB_PASSWORD}
+    volumes:
+      - olist_analytics_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U olist -d olist_analytics"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 512m
+  superset:
+    build: ./superset
+    ports:
+      - "127.0.0.1:8088:8088"
+    environment:
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Définir SUPERSET_SECRET_KEY}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:?Définir SUPERSET_ADMIN_PASSWORD}
+      OLIST_DB_PASSWORD: ${OLIST_DB_PASSWORD:?Définir OLIST_DB_PASSWORD}
+      SUPERSET_CONFIG_PATH: /app/olist/superset_config.py
+      SUPERSET_HOME: /app/superset_home
+    volumes:
+      - ./superset:/app/olist:ro
+      - superset_home:/app/superset_home
+    command: ["bash", "/app/olist/start.sh"]
+    depends_on:
+      olist-postgres:
+        condition: service_healthy
+    mem_limit: 2g
+volumes:
+  olist_analytics_data:
+  superset_home:

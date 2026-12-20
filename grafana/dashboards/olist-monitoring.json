@@ -1,0 +1,433 @@
+{
+  "uid": "olist-monitoring",
+  "title": "Olist | Monitoring du flux",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "utc",
+  "refresh": "1m",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Événements Kafka reçus",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(SUM(kafka_events),0) AS value FROM olist_stream_metrics",
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Commandes Silver",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(SUM(silver_orders),0) AS value FROM olist_stream_metrics",
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Prédictions",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(SUM(predictions),0) AS value FROM olist_stream_metrics",
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Rejets",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT COALESCE(SUM(rejected),0) AS value FROM olist_stream_metrics",
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Événements et prédictions par minute",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS time, kafka_events AS \"Kafka\", predictions AS \"Prédictions\" FROM olist_stream_metrics WHERE $__timeFilter(time) ORDER BY time",
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Délai Kafka vers Bronze",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS time, mean_ingestion_seconds AS \"Moyenne\", max_ingestion_seconds AS \"Maximum\" FROM olist_stream_metrics WHERE $__timeFilter(time) ORDER BY time",
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Dernières collectes Spark",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT run_at, status, duration_seconds FROM olist_monitor_runs ORDER BY run_at DESC LIMIT 20",
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 16,
+        "h": 8
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Collectes en erreur",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*) AS value FROM olist_monitor_runs WHERE status = 'error'",
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 14,
+        "w": 8,
+        "h": 8
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "État des composants",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT DISTINCT ON (service) service, CASE WHEN up THEN 'disponible' ELSE 'indisponible' END AS état, collected_at FROM olist_service_metrics ORDER BY service, collected_at DESC",
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "Retard Kafka en offsets",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT collected_at AS time, lag AS \"Retard\" FROM olist_kafka_lag WHERE $__timeFilter(collected_at) ORDER BY collected_at",
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 22,
+        "w": 12,
+        "h": 8
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "title": "Durée des derniers micro-lots Spark",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "olist-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "olist-postgres"
+          },
+          "editorMode": "code",
+          "rawQuery": true,
+          "rawSql": "SELECT DISTINCT ON (stage) stage, batch_id, input_rows, duration_ms, collected_at FROM olist_stream_runtime WHERE duration_ms IS NOT NULL ORDER BY stage, collected_at DESC",
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 8
+      },
+      "options": {},
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    }
+  ],
+  "tags": [
+    "olist",
+    "spark",
+    "kafka"
+  ]
+}

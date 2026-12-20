@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="780" viewBox="0 0 1280 780">
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#087e8b"/></marker></defs>
+<rect width="1280" height="780" fill="#f6f9fa"/>
+<g font-family="Arial, sans-serif" fill="#18344d">
+<text x="50" y="55" font-size="30" font-weight="bold">Plateforme Olist · Architecture des flux</text>
+<text x="50" y="86" font-size="16" fill="#476072">Batch historique, traitement des événements et restitution</text>
+<g fill="#e4f1f2" stroke="#087e8b" stroke-width="1.5">
+<rect x="35" y="125" width="1200" height="205" rx="12"/>
+<rect x="35" y="345" width="1200" height="205" rx="12"/>
+</g>
+<g font-size="18" font-weight="bold" fill="#087e8b"><text x="55" y="154">BATCH</text><text x="55" y="374">STREAMING</text></g>
+<g fill="#18344d">
+<rect x="55" y="183" width="180" height="100" rx="8"/><rect x="300" y="183" width="180" height="100" rx="8"/>
+<rect x="545" y="183" width="180" height="100" rx="8"/><rect x="790" y="183" width="180" height="100" rx="8"/>
+<rect x="1035" y="183" width="175" height="100" rx="8"/>
+<rect x="55" y="403" width="180" height="100" rx="8"/><rect x="300" y="403" width="180" height="100" rx="8"/>
+<rect x="545" y="403" width="180" height="100" rx="8"/><rect x="790" y="403" width="180" height="100" rx="8"/>
+<rect x="1035" y="403" width="175" height="100" rx="8"/>
+</g>
+<g fill="white" text-anchor="middle" font-size="19" font-weight="bold">
+<text x="145" y="225">CSV Olist</text><text x="390" y="222">Préparation</text><text x="390" y="248" font-size="15">Python</text>
+<text x="635" y="222">Bronze</text><text x="635" y="248" font-size="15">Delta</text><text x="880" y="222">Silver</text><text x="880" y="248" font-size="15">Qualité GX</text>
+<text x="1122" y="216">Gold</text><text x="1122" y="244" font-size="15">Features / MLlib</text>
+<text x="145" y="442">Producteur</text><text x="145" y="468" font-size="15">Python</text><text x="390" y="442">Kafka</text><text x="390" y="468" font-size="15">Topic commandes</text>
+<text x="635" y="442">Bronze</text><text x="635" y="468" font-size="15">Événements</text><text x="880" y="442">Silver</text><text x="880" y="468" font-size="15">Typage</text>
+<text x="1122" y="442">Prédictions</text><text x="1122" y="468" font-size="15">Gold Delta</text>
+</g>
+<g stroke="#087e8b" stroke-width="3" marker-end="url(#arrow)">
+<path d="M235 233 H292"/><path d="M480 233 H537"/><path d="M725 233 H782"/><path d="M970 233 H1027"/>
+<path d="M235 453 H292"/><path d="M480 453 H537"/><path d="M725 453 H782"/><path d="M970 453 H1027"/>
+</g>
+<g fill="#e4f1f2" stroke="#087e8b"><rect x="55" y="610" width="255" height="98" rx="8"/><rect x="355" y="610" width="255" height="98" rx="8"/><rect x="655" y="610" width="255" height="98" rx="8"/><rect x="955" y="610" width="255" height="98" rx="8"/></g>
+<g text-anchor="middle" font-size="19" font-weight="bold"><text x="182" y="646">Airflow</text><text x="482" y="646">MLflow</text><text x="782" y="646">PostgreSQL</text><text x="1082" y="646">Superset / Grafana</text></g>
+<g text-anchor="middle" font-size="15" fill="#476072"><text x="182" y="674">Orchestration batch</text><text x="482" y="674">Expériences et registre</text><text x="782" y="674">Agrégats et métriques</text><text x="1082" y="674">Restitution</text></g>
+<g stroke="#087e8b" stroke-width="3" marker-end="url(#arrow)"><path d="M910 659 H947"/><path d="M1122 503 V566 H782 V602"/><path d="M1122 283 V311 H1220 V580 H482 V602"/></g>
+<text x="50" y="752" font-size="15" fill="#476072">Spark Structured Streaming traite le flux. Delta Lake conserve les tables des deux chemins.</text>
+</g></svg>

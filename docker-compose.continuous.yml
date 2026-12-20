@@ -1,0 +1,49 @@
+# Extension facultative pour le traitement continu des événements Kafka.
+# Arrêter ces services avant un test batch utilisant les mêmes checkpoints.
+x-stream-base: &stream-base
+  image: predict-eco-spark-streaming:3.5.3-ml
+  working_dir: /opt/project
+  volumes:
+    - ./:/opt/project
+  mem_limit: 1200m
+  restart: unless-stopped
+
+services:
+  stream-bronze:
+    <<: *stream-base
+    depends_on:
+      - kafka
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir -p /tmp/ivy-cache && exec /opt/spark/bin/spark-submit
+        --master local[1] --driver-memory 768m --conf spark.sql.shuffle.partitions=4 --conf spark.jars.ivy=/tmp/ivy-cache
+        --packages io.delta:delta-spark_2.12:3.2.0,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
+        /opt/project/spark/streaming/kafka_to_bronze.py --continuous
+  stream-silver:
+    <<: *stream-base
+    depends_on:
+      - stream-bronze
+    command:
+      - sh
+      - -c
+      - >-
+        while [ ! -d /opt/project/data/lakehouse/bronze/ecommerce_orders_kafka/_delta_log ]; do sleep 5; done;
+        mkdir -p /tmp/ivy-cache && exec /opt/spark/bin/spark-submit
+        --master local[1] --driver-memory 768m --conf spark.sql.shuffle.partitions=4 --conf spark.jars.ivy=/tmp/ivy-cache
+        --packages io.delta:delta-spark_2.12:3.2.0
+        /opt/project/spark/streaming/bronze_to_silver.py --continuous
+  stream-predict:
+    <<: *stream-base
+    depends_on:
+      - stream-silver
+    command:
+      - sh
+      - -c
+      - >-
+        while [ ! -d /opt/project/data/lakehouse/silver/ecommerce_orders_kafka/_delta_log ]; do sleep 5; done;
+        mkdir -p /tmp/ivy-cache && exec /opt/spark/bin/spark-submit
+        --master local[1] --driver-memory 768m --conf spark.sql.shuffle.partitions=4 --conf spark.jars.ivy=/tmp/ivy-cache
+        --packages io.delta:delta-spark_2.12:3.2.0
+        /opt/project/spark/streaming/predict_silver.py --continuous

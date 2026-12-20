@@ -1,0 +1,8 @@
+FROM apache/spark:3.5.3
+
+USER root
+COPY requirements-spark-ml.txt /tmp/requirements-spark-ml.txt
+RUN python3 -m pip install --no-cache-dir --target /opt/olist-python -r /tmp/requirements-spark-ml.txt \
+    && rm /tmp/requirements-spark-ml.txt
+ENV PYTHONPATH=/opt/olist-python
+USER spark

@@ -1,0 +1,30 @@
+services:
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Définir GRAFANA_ADMIN_PASSWORD}
+      OLIST_DB_PASSWORD: ${OLIST_DB_PASSWORD:?Définir OLIST_DB_PASSWORD}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      olist-postgres:
+        condition: service_healthy
+    mem_limit: 512m
+  metrics-collector:
+    image: apache/spark:3.5.3
+    working_dir: /opt/project
+    environment:
+      OLIST_DB_PASSWORD: ${OLIST_DB_PASSWORD:?Définir OLIST_DB_PASSWORD}
+    volumes:
+      - ./:/opt/project
+    command: ["sh", "/opt/project/grafana/collect_loop.sh"]
+    depends_on:
+      olist-postgres:
+        condition: service_healthy
+    mem_limit: 1500m
+volumes:
+  grafana_data:
