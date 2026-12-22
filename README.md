@@ -321,7 +321,3 @@ Les données persistantes restent disponibles.
 ## 👥 Équipe
 
 Projet réalisé dans le cadre d'un projet académique Big Data.
-
-## 📄 Licence
-
-À définir par l'équipe du projet.
