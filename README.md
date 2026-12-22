@@ -297,5 +297,6 @@ docker compose @composeArgs exec -T spark-streaming sh -c 'mkdir -p /tmp/ivy-cac
 
 Le script s’arrête clairement si le dossier de sortie existe. Pour répéter cette expérience dans un nouveau répertoire, modifier explicitement `OUTPUT` vers une nouvelle version avant de relancer; ne pas supprimer une sortie précédente.
 Un premier essai conservé dans `data/models/feature_ablation_v1/` a été marqué `FAILED` dans MLflow : son intervalle ROC bootstrap inversait le sens du classement. Ne pas utiliser ses métriques; le dossier `feature_ablation_v1_corrected` et le run `b51f9edb44274f7d8fabafa7a94890f5` sont les résultats corrigés.
-#   p r e d i c t - - e c o  
+#
+ 
  
